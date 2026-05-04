@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday 🎂</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    :root {
+      --rose:   #e8637a;
+      --gold:   #d4a847;
+      --cream:  #fdf6ee;
+      --dark:   #2b1a1a;
+      --muted:  #7a5c5c;
+    }
+ 
+    body {
+      background: var(--cream);
+      color: var(--dark);
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+ 
+    /* ── floating confetti ── */
+    .confetti-wrap {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .dot {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-40px) rotate(0deg);  opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+ 
+    /* ── hero ── */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 60px 24px 40px;
+    }
+ 
+    .badge {
+      display: inline-block;
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      padding: 6px 20px;
+      border-radius: 40px;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp .8s .2s forwards;
+    }
+ 
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 10vw, 7rem);
+      line-height: 1.05;
+      color: var(--rose);
+      opacity: 0;
+      animation: fadeUp .9s .4s forwards;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+ 
+    .hero .name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 5vw, 3.2rem);
+      color: var(--dark);
+      margin-top: 12px;
+      opacity: 0;
+      animation: fadeUp .9s .6s forwards;
+    }
+ 
+    .divider {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, var(--rose), var(--gold));
+      border-radius: 2px;
+      margin: 32px auto;
+      opacity: 0;
+      animation: fadeUp .8s .8s forwards;
+    }
+ 
+    .hero p {
+      max-width: 520px;
+      font-size: 1.05rem;
+      line-height: 1.9;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp .9s 1s forwards;
+    }
+ 
+    .scroll-hint {
+      margin-top: 48px;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      animation: fadeUp .8s 1.4s forwards, bounce 2s 2.2s ease-in-out infinite;
+    }
+ 
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+ 
+    /* ── photo gallery ── */
+    .section {
+      position: relative; z-index: 1;
+      padding: 80px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+ 
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      text-align: center;
+      color: var(--dark);
+      margin-bottom: 12px;
+    }
+    .section-title span { color: var(--rose); }
+ 
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: .95rem;
+      letter-spacing: 1px;
+      margin-bottom: 52px;
+    }
+ 
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+ 
+    .photo-card {
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 4/5;
+      background: #e8d5c4;
+      box-shadow: 0 8px 30px rgba(43,26,26,.12);
+      transition: transform .4s ease, box-shadow .4s ease;
+      cursor: pointer;
+    }
+    .photo-card:hover {
+      transform: translateY(-8px) rotate(-.5deg);
+      box-shadow: 0 20px 50px rgba(43,26,26,.18);
+    }
+ 
+    .photo-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .6s ease;
+    }
+    .photo-card:hover img { transform: scale(1.06); }
+ 
+    .photo-card .caption {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(43,26,26,.72));
+      color: #fff;
+      padding: 28px 16px 16px;
+      font-size: .85rem;
+      letter-spacing: .5px;
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .photo-card:hover .caption { opacity: 1; }
+ 
+    /* placeholder foto (warna kalau belum ada foto asli) */
+    .photo-card.placeholder {
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 10px;
+    }
+    .photo-card.placeholder .icon { font-size: 2.5rem; }
+    .photo-card.placeholder .label {
+      font-size: .8rem; color: var(--muted); letter-spacing: 1px;
+    }
+
+     /* label — selalu tampil di bawah tengah kartu, di atas foto */
+    .photo-card .label {
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      background: rgba(0,0,0,.55);
+      color: #fff;
+      font-size: .82rem;
+      letter-spacing: 1.5px;
+      padding: 5px 16px;
+      border-radius: 20px;
+      white-space: nowrap;
+      pointer-events: none;
+      text-align: center;
+    }
+ 
+    /* ── message card ── */
+    .message-section {
+      position: relative; z-index: 1;
+      background: linear-gradient(135deg, var(--rose) 0%, #c04060 100%);
+      padding: 80px 24px;
+      text-align: center;
+      color: #fff;
+    }
+ 
+    .message-section blockquote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.3rem, 3vw, 2rem);
+      max-width: 700px;
+      margin: 0 auto 24px;
+      line-height: 1.6;
+      opacity: .95;
+    }
+ 
+    .message-section .author {
+      font-size: .9rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: .75;
+    }
+ 
+    /* ── footer ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 40px 24px;
+      font-size: .85rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+    footer .hearts { font-size: 1.2rem; }
+ 
+    /* ── lightbox ── */
+    .lightbox {
+      display: none;
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(0,0,0,.85);
+      align-items: center; justify-content: center;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox img {
+      max-width: 90vw; max-height: 90vh;
+      border-radius: 12px;
+      object-fit: contain;
+      box-shadow: 0 0 80px rgba(0,0,0,.5);
+    }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 28px;
+      color: #fff; font-size: 2rem; cursor: pointer;
+      background: none; border: none; line-height: 1;
+    }
+  </style>
+</head>
+<body>
+ 
+<!-- CONFETTI -->
+<div class="confetti-wrap" id="confettiWrap"></div>
+ 
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">✦ Sebuah Perayaan Spesial ✦</div>
+  <h1>Happy<br><em>Birthday</em></h1>
+  <div class="name">Ariana Susanthi 🎂</div>
+  <div class="divider"></div>
+  <p>
+    Tepat pada tanggal ini 22 tahun lalu, kamu pertama kali hadir di dunia ini.
+    Hari ini, kamu sudah berubah menjadi orang yang dapat bertanggung jawab
+    pada diri kamu sendiri. Gadis kecil waktu itu kini sudah menjadi seseorang
+    yang cantik, tangguh, dan kuat. Maybe, i've already said this for many times,
+    but let me say it one more "kamu hebat karena sudah berhasil sampai sejauh ini."
+    Aku tidak tau tentang seperti apa jadi kamu, atau seberap besar masalah yang kamu hadapi.
+    Namun, kamu membuktikan bahwa meskipun dengan banyaknya tangis yang jatuh,
+    meskipun dengan banyaknya keringat yang terkucurkan, meskipun dengan banyaknya
+    jatuh bangun yang susah payah dihadapi, kamu tetap berhasil menghadapinya.
+    Sekarang, di umur 22 tahun ini, teruslah bertumbuh dan improve apa yang bisa
+    di-improve. Doa aku untuk kamu ga banyak, semoga semua masalah yang kamu hadapi
+    sekarang cepet terselesaikan. Semoga hal-hal baik bisa terus dateng ke hidup kamu.
+    Semoga, setiap usaha yang kamu curahkan membuahkan hasil yang memuaskan.
+    Pesan dari aku, cukup lihatlah ke depan, ke masa depan. Jangan selalu hidup
+    di bayang-bayang masa lalu. Jangan menganggap diri kamu ga berharga karena apa yang
+    sudah terjadi di masa lalu. Masa lalu itu cukup dijadikan pelajaran untuk kedepannya,
+    bukan hal yang seharusnya menghambat untuk terus maju. 
+    And in the end, i hope you get best.
+    Once more, happy birthday Ariana Susanthi🌻
+  </p>
+  <div class="scroll-hint">↓ &nbsp; scroll ke bawah</div>
+</section>
+ 
+<!-- GALLERY -->
+<section class="section">
+  <h2 class="section-title">Kenangan <span>Kita</span></h2>
+  <p class="section-sub">Momen-momen indah yang selalu diingat</p>
+ 
+  <div class="gallery">
+    <!--
+      CARA PAKAI:
+      Ganti src="..." dengan path foto kamu.
+      Contoh: src="foto1.jpg"  (jika foto ada di folder yang sama)
+      Atau:   src="https://link-foto-online.com/foto.jpg"
+    -->
+ 
+    <!-- KARTU FOTO 1 — ganti src dan caption -->
+    <div class="photo-card" onclick="openLightbox(this)">
+      <img src="1.jpg" alt="Foto 1">
+      <div class="label">Foto 1</div>
+      <div class="caption">C</div>
+    </div>
+ 
+    <!-- KARTU FOTO 2 -->
+    <div class="photo-card">
+      <div class="label">Foto 2</div>
+      <img src="2.jpg" alt="Foto 2">
+      <div class="caption">A</div>
+    </div>
+ 
+    <!-- KARTU FOTO 3 -->
+    <div class="photo-card">
+      <div class="label">Foto 3</div>
+      <img src="3.jpg" alt="Foto 3">
+      <div class="caption">N</div>
+    </div>
+ 
+    <!-- KARTU FOTO 4 -->
+    <div class="photo-card">
+      <div class="label">Foto 4</div>
+      <img src="4.jpg" alt="Foto 4">
+      <div class="caption">T</div>
+    </div>
+ 
+    <!-- KARTU FOTO 5 -->
+    <div class="photo-card">
+      <div class="label">Foto 5</div>
+      <img src="5.jpg" alt="Foto 5">
+      <div class="caption">I</div>
+    </div>
+ 
+    <!-- KARTU FOTO 6 -->
+    <div class="photo-card">
+      <div class="label">Foto 6</div>
+      <img src="6.jpg" alt="Foto 6">
+      <div class="caption">K</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- PESAN KHUSUS -->
+<section class="message-section">
+  <blockquote>
+    "Semoga di hari istimewamu ini, kamu selalu dikelilingi cinta,
+     tawa, dan semua hal yang membuatmu bahagia. You deserve the world. 🌍"
+  </blockquote>
+  <div class="author">— From Zainur —</div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="hearts">🌹 🎂 🎈</div>
+  <p style="margin-top:10px;">Dibuat khusus untukmu</p>
+</footer>
+ 
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="Foto">
+</div>
+ 
+<script>
+  /* ── confetti ── */
+  const wrap = document.getElementById('confettiWrap');
+  const colors = ['#e8637a','#d4a847','#f4b8c2','#fde68a','#c084fc','#86efac'];
+  for (let i = 0; i < 55; i++) {
+    const d = document.createElement('div');
+    const size = Math.random() * 10 + 5;
+    d.className = 'dot';
+    Object.assign(d.style, {
+      width:  size + 'px',
+      height: size + 'px',
+      left:   Math.random() * 100 + 'vw',
+      top:    '-20px',
+      background: colors[Math.floor(Math.random() * colors.length)],
+      animationDuration: (Math.random() * 8 + 6) + 's',
+      animationDelay:    (Math.random() * 10) + 's',
+    });
+    wrap.appendChild(d);
+  }
+ 
+  /* ── lightbox ── */
+  function openLightbox(card) {
+    const img = card.querySelector('img');
+    if (!img) return;
+    document.getElementById('lightboxImg').src = img.src;
+    document.getElementById('lightbox').classList.add('active');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>
